@@ -1,5 +1,10 @@
+// The live site uses the online backend; `npm run dev` uses the local one
+const DEFAULT_API_URL = import.meta.env.PROD
+  ? 'https://quickserve-api-6ogl.onrender.com/api'
+  : 'http://localhost:8000/api';
+
 const API_CONFIG = {
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_URL,
 
   endpoints: {
     workers: {
