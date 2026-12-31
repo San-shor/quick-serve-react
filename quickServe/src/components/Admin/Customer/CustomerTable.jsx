@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useDeleteCustomer, useUpdateCustomer } from '../../../hooks/useCustomer';
 import colors from '../../ui/color';
 import Modal from '../../ui/Modal';
-import Table from '../../ui/table';
+import Table from '../../ui/Table';
 
 const CustomerTable = ({ customerData }) => {
   const [editModal, setEditModal] = useState({ open: false, customer: null });

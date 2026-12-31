@@ -5,7 +5,7 @@ import { useGetServices } from '../../../hooks/useWorker';
 import { uploadImageToCloudinary } from '../../../utils/cloudinaryUpload';
 import { SHIFT_OPTIONS } from '../../../utils/constants';
 import { updateWorkerData } from '../../../utils/workerAction';
-import { FormCheckboxGroup } from '../../ui/FormCheckbox';
+import { FormCheckboxGroup } from '../../ui/FormCheckBox';
 import { FormInput } from '../../ui/FormInput';
 import { FormSelect } from '../../ui/FormSelect';
 import Modal from '../../ui/Modal';

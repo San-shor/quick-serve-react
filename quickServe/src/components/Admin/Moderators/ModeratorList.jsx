@@ -2,7 +2,7 @@ import { AlertTriangle, Pencil, Shield } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { useGetAllModerators, useUpdateModerator, useDeleteModerator } from '../../../hooks/useModerator';
 import Modal from '../../ui/Modal';
-import Table from '../../ui/table';
+import Table from '../../ui/Table';
 
 const ModeratorList = () => {
   const { data: moderatorsData, isLoading, isError, error } = useGetAllModerators();

@@ -6,7 +6,7 @@ import { useDeleteWorker, useUpdateWorker } from '../../../hooks/useWorker';
 import { getShiftColor } from '../../../utils/util';
 import colors from '../../ui/color';
 import Modal from '../../ui/Modal';
-import Table from '../../ui/table';
+import Table from '../../ui/Table';
 import NIDVerificationModal from './NIDVerificationModal';
 import UpdateModal from './UpdateModal';
 
