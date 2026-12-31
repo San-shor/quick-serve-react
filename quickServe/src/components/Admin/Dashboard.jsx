@@ -11,7 +11,7 @@ import {
 import { useMemo } from 'react';
 import { useGetAllBookings } from '../../hooks/useBooking';
 import { useGetAllCustomers } from '../../hooks/useCustomer';
-import { useWorkers } from '../../hooks/useWorker';
+import { useGetServices, useWorkers } from '../../hooks/useWorker';
 import Card from '../ui/Card';
 
 // Taka Sign Icon Component
@@ -39,6 +39,7 @@ function Dashboard() {
   const { data: workersData, isLoading: workersLoading } = useWorkers();
   const { data: bookingsData, isLoading: bookingsLoading } = useGetAllBookings();
   const { data: customersData, isLoading: customersLoading } = useGetAllCustomers();
+  const { data: servicesData } = useGetServices();
 
   // Normalize data
   const workers = useMemo(() => {
@@ -60,6 +61,8 @@ function Dashboard() {
   const totalWorkers = workers.length;
   const totalCustomers = customers.length;
   const totalBookings = bookings.length;
+  const services = servicesData?.data || servicesData;
+  const totalServices = Array.isArray(services) ? services.length : 0;
 
   // Bookings Performance Calculations
   const bookingsStats = useMemo(() => {
@@ -335,6 +338,15 @@ function Dashboard() {
             title='Total Revenue'
             value={formatCurrency(financialStats.totalRevenue)}
             icon={TakaSignIcon}
+            iconColor='text-green-600'
+            iconBgColor='bg-green-50'
+            bgColor='bg-gradient-to-br from-green-25 to-white'
+            borderColor='border-green-100'
+          />
+          <Card
+            title='Total Services'
+            value={totalServices}
+            icon={Activity}
             iconColor='text-green-600'
             iconBgColor='bg-green-50'
             bgColor='bg-gradient-to-br from-green-25 to-white'
