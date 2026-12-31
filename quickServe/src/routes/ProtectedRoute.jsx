@@ -1,8 +1,9 @@
 import { use } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { AuthContext } from "../components/Context/AuthContext";
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = use(AuthContext);
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -12,7 +13,11 @@ const ProtectedRoute = ({ children }) => {
     );
   }
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    // Visitors who open the site see the public home page
+    if (location.pathname === "/") {
+      return <Navigate to="/customer/dashboard" replace />;
+    }
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   return children;

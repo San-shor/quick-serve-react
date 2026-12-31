@@ -156,10 +156,21 @@ const routes = createBrowserRouter([
       { path: 'dashboard', Component: CustomerDashboard },
       { path: 'manage-workers', Component: CustomerPage },
       { path: 'worker-profile/:id', Component: WorkerProfileView },
-      { path: 'hire-worker/:id', Component: HirePage },
+      {
+        path: 'hire-worker/:id',
+        element: (
+          <ProtectedRoute>
+            <HirePage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: 'payment-confirmation',
-        Component: PaymentConfirmationPage,
+        element: (
+          <ProtectedRoute>
+            <PaymentConfirmationPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'my-booking',

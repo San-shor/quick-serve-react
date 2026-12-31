@@ -2,7 +2,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { use, useActionState, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import logo from '../../assets/logo.png';
 import { loginAction } from '../../utils/authAction';
 import { AuthContext } from '../Context/AuthContext';
@@ -19,6 +19,11 @@ const Login = () => {
 
   const { login, isAuthenticated, user } = use(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from;
+  const isHiring = from?.startsWith('/customer/hire-worker/');
+  // Send customers back to the page they came from, e.g. the hire page
+  const customerPath = from?.startsWith('/customer/') ? from : '/customer';
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -33,13 +38,13 @@ const Login = () => {
           navigate('/worker', { replace: true });
           break;
         case 'customer':
-          navigate('/customer', { replace: true });
+          navigate(customerPath, { replace: true });
           break;
         default:
           break;
       }
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, customerPath]);
 
   const [state, formAction, isPending] = useActionState(
     async (prevState, formData) => {
@@ -61,7 +66,7 @@ const Login = () => {
             navigate('/worker');
             break;
           case 'customer':
-            navigate('/customer');
+            navigate(customerPath, { replace: true });
             break;
           default:
             navigate('/login');
@@ -124,6 +129,7 @@ const Login = () => {
             Don't have an account?{' '}
             <Link
               to='/signup'
+              state={location.state}
               className='font-bold hover:underline transition-all'
               style={{ color: colors.accent[600] }}>
               Sign up
@@ -136,6 +142,11 @@ const Login = () => {
           bgColor='bg-gradient-to-br from-blue-25 to-white'
           borderColor='border-blue-100'
           formCard={true}>
+          {isHiring && !state.message && (
+            <div className='p-3 rounded-lg mb-4 text-sm bg-blue-50 text-blue-800 border border-blue-200'>
+              Please log in or sign up to hire this worker.
+            </div>
+          )}
           {state.message && (
             <div
               className={`p-3 rounded-lg mb-4 text-sm ${state.success

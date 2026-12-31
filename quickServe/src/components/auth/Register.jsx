@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Eye, EyeOff, Lock, Mail, Phone, Shield, User, UserPlus } from "lucide-react";
 import { use, useActionState, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -13,6 +14,10 @@ const Register = () => {
   const { login, isAuthenticated, user } = use(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const from = location.state?.from;
+  // Send customers back to the page they came from, e.g. the hire page
+  const customerPath = from?.startsWith("/customer/") ? from : "/customer/dashboard";
   const isAdminCreating = location.pathname.includes("user-signup");
 
   const isModeratorCreating = isAdminCreating && user?.role === 'Moderator';
@@ -54,13 +59,13 @@ const Register = () => {
           navigate("/worker/jobs");
           break;
         case "customer":
-          navigate("/customer/dashboard");
+          navigate(customerPath, { replace: true });
           break;
         default:
           break;
       }
     }
-  }, [isAuthenticated, user, navigate, isAdminCreating]);
+  }, [isAuthenticated, user, navigate, isAdminCreating, customerPath]);
 
   const [state, formAction, isPending] = useActionState(
     async (prevState, formData) => {
@@ -68,12 +73,14 @@ const Register = () => {
 
       if (result.success && result.data?.token) {
         if (!isAdminCreating) {
+          // Drop data loaded as a visitor (it has no contact details)
+          queryClient.clear();
           login(result.data.token, result.data.user);
           const role = result.data.user.role.toLowerCase();
           if (role === "worker") {
             navigate("/worker");
           } else if (role === "customer") {
-            navigate("/customer");
+            navigate(customerPath, { replace: true });
           } else {
             navigate("/login");
           }
@@ -311,6 +318,7 @@ const Register = () => {
             Already have an account?{" "}
             <Link
               to="/login"
+              state={location.state}
               className="font-bold hover:underline transition-all"
               style={{ color: colors.accent[600] }}
             >

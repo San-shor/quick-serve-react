@@ -1,28 +1,24 @@
 import Cookies from "js-cookie";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { AuthContext } from "./AuthContext";
 
+const readSavedUser = () => {
+  const savedUser = Cookies.get("user");
+  if (!savedUser) return null;
+  try {
+    return JSON.parse(savedUser);
+  } catch (error) {
+    console.error("Error parsing user data from cookie:", error);
+    Cookies.remove("user");
+    return null;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-
-  useEffect(() => {
-    const savedToken = Cookies.get("auth_token");
-    const savedUser = Cookies.get("user");
-
-    if (savedToken) {
-      setToken(savedToken);
-    }
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error("Error parsing user data from cookie:", error);
-        Cookies.remove("user");
-      }
-    }
-  }, []);
+  // Read the cookies before the first render so a page refresh stays logged in
+  const [user, setUser] = useState(readSavedUser);
+  const [token, setToken] = useState(() => Cookies.get("auth_token") || null);
 
   const login = (token, userData) => {
     setToken(token);

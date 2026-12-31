@@ -1,8 +1,12 @@
 import { Star, User } from 'lucide-react';
-import React from 'react';
+import React, { use } from 'react';
+import { Link, useLocation } from 'react-router';
+import { AuthContext } from '../../Context/AuthContext';
 import SectionHeader from './SectionHeader';
 
 const WorkerDetailsCard = ({ worker, workerShift, services }) => {
+  const { isAuthenticated } = use(AuthContext);
+  const location = useLocation();
   const averageRating = worker?.average_rating || 0;
   const totalReviews = worker?.total_reviews || 0;
 
@@ -68,10 +72,26 @@ const WorkerDetailsCard = ({ worker, workerShift, services }) => {
             <h4 className='text-sm font-semibold text-gray-900 mb-2'>
               Contact Information
             </h4>
-            <p className='text-sm text-gray-600'>Email: {worker.email}</p>
-            <p className='text-sm text-gray-600'>
-              Phone: {worker.phone || 'N/A'}
-            </p>
+            {isAuthenticated ? (
+              <>
+                <p className='text-sm text-gray-600'>
+                  Email: {worker.email || 'N/A'}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  Phone: {worker.phone || 'N/A'}
+                </p>
+              </>
+            ) : (
+              <p className='text-sm text-gray-600'>
+                <Link
+                  to='/login'
+                  state={{ from: location.pathname }}
+                  className='font-semibold text-blue-600 hover:underline'>
+                  Log in
+                </Link>{' '}
+                to see contact details
+              </p>
+            )}
           </div>
           <div>
             <h4 className='text-sm font-semibold text-gray-900 mb-2'>
