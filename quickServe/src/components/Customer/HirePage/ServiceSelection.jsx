@@ -1,5 +1,6 @@
 import { CheckCircle } from 'lucide-react';
 import React from 'react';
+import { formatPrice } from '../serviceMeta';
 import SectionHeader from './SectionHeader';
 
 const ServiceSelection = ({
@@ -11,7 +12,7 @@ const ServiceSelection = ({
   onQuantityChange,
 }) => {
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6'>
+    <div className='bg-white rounded-2xl border border-slate-200 p-6'>
       <SectionHeader
         icon={CheckCircle}
         title='Select Services'
@@ -20,7 +21,7 @@ const ServiceSelection = ({
       />
       <div className='space-y-4'>
         <p className='text-sm text-gray-600 mb-4'>
-          Choose one or more services (each creates a separate booking):
+          Choose one or more. Each service becomes its own booking.
         </p>
 
         {isLoadingSubcategories && (
@@ -62,8 +63,9 @@ const ServiceSelection = ({
                           {sub.name}
                         </span>
                         {sub.base_price && (
-                          <span className='text-sm font-semibold text-green-600'>
-                            ৳{sub.base_price} / {sub.unit_type}
+                          <span className='text-sm shrink-0 pl-3 font-bold tabular-nums'>
+                            {formatPrice(sub.base_price)}
+                            {sub.unit_type === 'hourly' && ' / hour'}
                           </span>
                         )}
                       </div>
@@ -71,7 +73,7 @@ const ServiceSelection = ({
                         <div className='mt-2'>
                           <label className='flex items-center gap-2'>
                             <span className='text-sm text-gray-600'>
-                              Quantity:
+                              {sub.unit_type === 'hourly' ? 'Hours:' : 'Quantity:'}
                             </span>
                             <input
                               type='number'
@@ -83,9 +85,6 @@ const ServiceSelection = ({
                               className='w-20 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
                               onClick={(e) => e.stopPropagation()}
                             />
-                            <span className='text-xs text-gray-500'>
-                              {sub.unit_type}
-                            </span>
                           </label>
                         </div>
                       )}

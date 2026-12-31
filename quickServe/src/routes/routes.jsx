@@ -24,6 +24,7 @@ import ResetPassword from '../components/auth/ResetPassword.jsx';
 import CustomerPage from '../components/Customer/CustomerPage.jsx';
 import HirePage from '../components/Customer/HirePage.jsx';
 import MyBooking from '../components/Customer/MyBooking.jsx';
+import ServicesPage from '../components/Customer/ServicesPage.jsx';
 import PaymentConfirmationPage from '../components/Customer/PaymentConfirmationPage.jsx';
 import CustomerProfile from '../components/Customer/Profile.jsx';
 import WorkerProfileView from '../components/Customer/WorkerProfileView.jsx';
@@ -176,7 +177,7 @@ const routes = createBrowserRouter([
         path: 'my-booking',
         Component: MyBooking,
       },
-      { path: 'service-page', Component: Services },
+      { path: 'service-page', Component: ServicesPage },
       { path: 'profile', Component: CustomerProfile },
     ],
   },

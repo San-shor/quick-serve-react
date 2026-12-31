@@ -382,72 +382,65 @@ function HirePage() {
   }
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6'>
-      <div className='max-w-7xl mx-auto'>
-        <div className='mb-8'>
-          <button
-            onClick={() => navigate(-1)}
-            className='flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors cursor-pointer'>
-            <ArrowLeft className='w-5 h-5' />
-            Back to Workers
-          </button>
-          <h1 className='text-3xl font-bold text-gray-900'>Hire a Worker</h1>
-          <p className='text-gray-600 mt-2'>
-            Select multiple services and complete your booking
-          </p>
-        </div>
+    <div className='mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8'>
+      <button
+        type='button'
+        onClick={() => navigate(-1)}
+        className='mb-4 flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900'>
+        <ArrowLeft className='h-5 w-5' aria-hidden='true' />
+        Back to Workers
+      </button>
+      <h1 className='text-3xl font-extrabold sm:text-4xl'>Hire {worker.name}</h1>
+      <p className='mb-7 mt-2 text-slate-600'>
+        Choose your services, a date and a time. You pay on the next page.
+      </p>
 
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6'>
-          <ServiceSelection
-            serviceSubcategories={serviceSubcategories}
-            isLoadingSubcategories={isLoadingSubcategories}
-            selectedSubcategories={selectedSubcategories}
-            quantities={quantities}
-            onSubcategorySelection={handleSubcategorySelection}
-            onQuantityChange={handleQuantityChange}
+      <div className='grid items-start gap-6 lg:grid-cols-3'>
+        <div className='min-w-0 lg:col-span-2'>
+          <div className='mb-6'>
+            <ServiceSelection
+              serviceSubcategories={serviceSubcategories}
+              isLoadingSubcategories={isLoadingSubcategories}
+              selectedSubcategories={selectedSubcategories}
+              quantities={quantities}
+              onSubcategorySelection={handleSubcategorySelection}
+              onQuantityChange={handleQuantityChange}
+            />
+          </div>
+
+          <ScheduleSection
+            selectedDate={selectedDate}
+            selectedTime={selectedTime}
+            timeSlots={timeSlots}
+            workerShift={workerShift}
+            onDateChange={setSelectedDate}
+            onTimeChange={setSelectedTime}
           />
 
+          <CustomerInformationForm
+            customerName={customerName}
+            customerEmail={customerEmail}
+            customerPhone={customerPhone}
+            customerAddress={customerAddress}
+            specialInstructions={specialInstructions}
+            onNameChange={setCustomerName}
+            onEmailChange={setCustomerEmail}
+            onPhoneChange={setCustomerPhone}
+            onAddressChange={setCustomerAddress}
+            onInstructionsChange={setSpecialInstructions}
+          />
+        </div>
+
+        <div className='mb-6 lg:sticky lg:top-24'>
           <BookingSummary
             selectedSubcategories={selectedSubcategories}
             quantities={quantities}
             calculatePricing={calculatePricing}
           />
-        </div>
-
-        <WorkerDetailsCard
-          worker={worker}
-          workerShift={workerShift}
-          services={services}
-        />
-
-        <WorkerReviews workerId={worker.id} />
-
-        <CustomerInformationForm
-          customerName={customerName}
-          customerEmail={customerEmail}
-          customerPhone={customerPhone}
-          customerAddress={customerAddress}
-          specialInstructions={specialInstructions}
-          onNameChange={setCustomerName}
-          onEmailChange={setCustomerEmail}
-          onPhoneChange={setCustomerPhone}
-          onAddressChange={setCustomerAddress}
-          onInstructionsChange={setSpecialInstructions}
-        />
-
-        <ScheduleSection
-          selectedDate={selectedDate}
-          selectedTime={selectedTime}
-          timeSlots={timeSlots}
-          workerShift={workerShift}
-          onDateChange={setSelectedDate}
-          onTimeChange={setSelectedTime}
-        />
-
-        <div className='bg-white rounded-lg shadow-sm p-6'>
           <button
+            type='button'
             onClick={handleConfirmBooking}
-            className='w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:bg-gray-400 disabled:cursor-not-allowed'
+            className='mt-4 w-full rounded-xl bg-blue-700 py-3.5 font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600'
             disabled={
               selectedSubcategories.length === 0 ||
               !selectedDate ||
@@ -456,8 +449,20 @@ function HirePage() {
             Confirm Booking ({selectedSubcategories.length} service
             {selectedSubcategories.length !== 1 ? 's' : ''})
           </button>
+          {(selectedSubcategories.length === 0 || !selectedDate || !selectedTime) && (
+            <p className='mt-3 text-center text-sm text-slate-600'>
+              Choose at least one service, a date and a time to continue.
+            </p>
+          )}
         </div>
       </div>
+
+      <WorkerDetailsCard
+        worker={worker}
+        workerShift={workerShift}
+        services={services}
+      />
+      <WorkerReviews workerId={worker.id} />
     </div>
   );
 }

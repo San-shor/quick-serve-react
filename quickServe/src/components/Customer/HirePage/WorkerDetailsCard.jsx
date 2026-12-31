@@ -1,146 +1,100 @@
-import { Star, User } from 'lucide-react';
+import { BadgeCheck, Mail, Moon, Phone, Star, Sun } from 'lucide-react';
 import React, { use } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AuthContext } from '../../Context/AuthContext';
-import SectionHeader from './SectionHeader';
+import { getServiceMeta } from '../serviceMeta';
+import WorkerAvatar from '../WorkerAvatar';
 
-const WorkerDetailsCard = ({ worker, workerShift, services }) => {
+const parseExpertise = (value) => {
+  if (Array.isArray(value)) return value;
+  try {
+    return JSON.parse(value || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const WorkerDetailsCard = ({ worker, workerShift, services, action }) => {
   const { isAuthenticated } = use(AuthContext);
   const location = useLocation();
-  const averageRating = worker?.average_rating || 0;
   const totalReviews = worker?.total_reviews || 0;
+  const expertise = parseExpertise(worker.expertise_of_service);
+  const isNight = workerShift === 'night';
 
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
-      <SectionHeader
-        icon={User}
-        title='Worker Details'
-        iconBgColor='bg-green-100'
-        iconColor='text-green-600'
-      />
-      <div className='space-y-4'>
-        <div className='flex items-center gap-4 p-4 bg-gray-50 rounded-lg'>
-          <div className='w-20 h-20 rounded-full flex items-center justify-center shrink-0 overflow-hidden'>
-            {worker.image ? (
-              <img
-                src={worker.image}
-                alt={worker.name}
-                className='w-20 h-20 rounded-full object-cover'
-              />
-            ) : (
-              <div className='w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center'>
-                <User className='w-10 h-10 text-gray-600' />
-              </div>
-            )}
-          </div>
-          <div>
-            <h3 className='text-lg font-semibold text-gray-900'>
-              {worker.name}
-            </h3>
-            <p className='text-sm text-gray-600 capitalize'>
-              {worker.shift} Shift
-              {workerShift === 'night' && (
-                <span className='ml-2 text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded'>
-                  +20% charge
-                </span>
-              )}
-            </p>
-
-            {/* Customer Rating Summary */}
-            <div className='flex items-center gap-2 mt-2'>
-              <div className='inline-flex items-center gap-1 px-2 py-1 bg-yellow-50 rounded-full border border-yellow-200'>
-                <Star className='w-4 h-4 text-yellow-400 fill-yellow-400' />
-                <span className='text-sm font-semibold text-gray-900'>
-                  {averageRating.toFixed(1)}
-                </span>
-              </div>
-              <span className='text-xs text-gray-600'>
-                {totalReviews > 0
-                  ? `${totalReviews} review${totalReviews > 1 ? 's' : ''}`
-                  : 'No customer reviews yet'}
+    <section aria-label='Worker Details' className='mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white'>
+      <div className='flex flex-col gap-5 bg-[#eaf1fb] p-6 sm:flex-row sm:items-center'>
+        <WorkerAvatar worker={worker} className='h-24 w-24 text-3xl' />
+        <div className='flex-1'>
+          <h2 className='text-2xl font-extrabold'>{worker.name}</h2>
+          <div className='mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-700'>
+            {!!worker.nid_verified && (
+              <span className='flex items-center gap-1.5 text-emerald-800'>
+                <BadgeCheck size={17} aria-hidden='true' /> ID verified
               </span>
-            </div>
-
-            <div className='flex items-center gap-2 mt-2'>
-              <span className='text-sm text-gray-600'>Age: {worker.age}</span>
-            </div>
+            )}
+            <span className='flex items-center gap-1.5'>
+              <Star size={17} className='fill-amber-400 text-amber-400' aria-hidden='true' />
+              {totalReviews > 0
+                ? `${Number(worker.average_rating).toFixed(1)} (${totalReviews} review${totalReviews > 1 ? 's' : ''})`
+                : 'No reviews yet'}
+            </span>
+            <span className='flex items-center gap-1.5 capitalize'>
+              {isNight ? <Moon size={17} aria-hidden='true' /> : <Sun size={17} aria-hidden='true' />}
+              {worker.shift} shift{isNight && ' (+20%)'}
+            </span>
+            {worker.age && <span>Age {worker.age}</span>}
           </div>
         </div>
+        {action}
+      </div>
 
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-          <div>
-            <h4 className='text-sm font-semibold text-gray-900 mb-2'>
-              Contact Information
-            </h4>
-            {isAuthenticated ? (
-              <>
-                <p className='text-sm text-gray-600'>
-                  Email: {worker.email || 'N/A'}
-                </p>
-                <p className='text-sm text-gray-600'>
-                  Phone: {worker.phone || 'N/A'}
-                </p>
-              </>
-            ) : (
-              <p className='text-sm text-gray-600'>
-                <Link
-                  to='/login'
-                  state={{ from: location.pathname }}
-                  className='font-semibold text-blue-600 hover:underline'>
-                  Log in
-                </Link>{' '}
-                to see contact details
-              </p>
-            )}
-          </div>
-          <div>
-            <h4 className='text-sm font-semibold text-gray-900 mb-2'>
-              Service Types
-            </h4>
-            <div className='space-y-2'>
-              {services.length > 0 ? (
-                services.map((service, index) => {
-                  const expertise = Array.isArray(worker.expertise_of_service)
-                    ? worker.expertise_of_service
-                    : typeof worker.expertise_of_service === 'string'
-                      ? JSON.parse(worker.expertise_of_service || '[]')
-                      : [];
-                  const rating = expertise[index] || 0;
-                  return (
-                    <div
-                      key={service.id}
-                      className='flex items-center justify-between px-3 py-2 bg-gray-50 rounded-lg'>
-                      <span className='text-sm font-medium text-gray-700'>
-                        {service.name}
-                      </span>
-                      <div className='flex items-center gap-1'>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            className={`w-3.5 h-3.5 ${
-                              star <= rating
-                                ? 'text-yellow-400 fill-yellow-400'
-                                : 'text-gray-300'
-                            }`}
-                          />
-                        ))}
-                        <span className='text-xs font-semibold text-gray-600 ml-1'>
-                          {rating}/5
-                        </span>
-                      </div>
+      <div className='grid gap-8 p-6 md:grid-cols-2'>
+        <div>
+          <h3 className='mb-3 text-lg font-bold'>Skills</h3>
+          {services.length > 0 ? (
+            <ul className='space-y-4'>
+              {services.map((service, index) => {
+                const rating = Number(expertise[index]) || 0;
+                return (
+                  <li key={service.id}>
+                    <div className='mb-1.5 flex justify-between text-sm font-medium'>
+                      <span>{getServiceMeta(service.name).label}</span>
+                      <span>{rating}/5</span>
                     </div>
-                  );
-                })
-              ) : (
-                <span className='text-sm text-gray-500'>
-                  No services listed
-                </span>
-              )}
+                    <div className='h-2 rounded-full bg-slate-100'>
+                      <div className='h-2 rounded-full bg-blue-700' style={{ width: `${rating * 20}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className='text-slate-600'>No services listed</p>
+          )}
+        </div>
+        <div>
+          <h3 className='mb-3 text-lg font-bold'>Contact</h3>
+          {isAuthenticated ? (
+            <div className='space-y-2 text-slate-700'>
+              <p className='flex items-center gap-2 break-all'>
+                <Mail size={17} className='shrink-0' aria-hidden='true' /> Email: {worker.email || 'N/A'}
+              </p>
+              <p className='flex items-center gap-2'>
+                <Phone size={17} className='shrink-0' aria-hidden='true' /> Phone: {worker.phone || 'N/A'}
+              </p>
             </div>
-          </div>
+          ) : (
+            <p className='text-slate-600'>
+              <Link to='/login' state={{ from: location.pathname }} className='font-semibold text-blue-700 hover:underline'>
+                Log in
+              </Link>{' '}
+              to see contact details
+            </p>
+          )}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

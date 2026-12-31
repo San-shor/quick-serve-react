@@ -1,33 +1,30 @@
+import { SearchX } from 'lucide-react';
 import SingleWorkerCard from './SingleWorkerCard';
-function WorkersCard({ workerData, isSearching, searchTerm }) {
-  const hasWorkers = Array.isArray(workerData) && workerData.length > 0;
 
-  if (!hasWorkers) {
+function WorkersCard({ workerData, isFiltered, onClear }) {
+  if (!Array.isArray(workerData) || workerData.length === 0) {
     return (
-      <div className='flex flex-col items-center justify-center py-12 text-gray-600'>
-        <p className='font-semibold'>
-          {isSearching
-            ? `No workers found for "${searchTerm}"`
-            : 'No workers available at the moment.'}
+      <div className='rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center'>
+        <SearchX size={36} className='mx-auto text-slate-400' aria-hidden='true' />
+        <h2 className='mt-4 text-xl font-bold'>
+          {isFiltered ? 'No workers match this yet' : 'No workers available right now'}
+        </h2>
+        <p className='mt-1 text-slate-600'>
+          {isFiltered ? 'Try another service or see everyone.' : 'Please check back later.'}
         </p>
-        <p className='text-sm text-gray-500 mt-2'>
-          {isSearching
-            ? 'Try different search terms or browse all workers'
-            : 'Please check back later.'}
-        </p>
+        {isFiltered && (
+          <button
+            type='button'
+            onClick={onClear}
+            className='mt-5 rounded-xl bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800'>
+            Show all workers
+          </button>
+        )}
       </div>
     );
   }
 
-  return (
-    <div>
-      {isSearching && (
-        <div className='mb-4 text-sm text-gray-600'>
-          Found {workerData.length} worker(s) for "{searchTerm}"
-        </div>
-      )}
-      <SingleWorkerCard workerData={workerData} />
-    </div>
-  );
+  return <SingleWorkerCard workerData={workerData} />;
 }
+
 export default WorkersCard;

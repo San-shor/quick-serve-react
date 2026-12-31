@@ -11,7 +11,7 @@ const ScheduleSection = ({
   onTimeChange,
 }) => {
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
+    <div className='bg-white rounded-2xl border border-slate-200 p-6 mb-6'>
       <SectionHeader
         icon={Calendar}
         title='Schedule Your Time'

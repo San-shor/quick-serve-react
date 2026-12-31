@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+/* Customer pages and login/signup */
+.client-ui {
+  font-family: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  color: #0b2239;
+}
+.client-ui h1,
+.client-ui h2 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.client-ui button:not(:disabled) {
+  cursor: pointer;
+}
+.client-ui :is(a, button):focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .client-ui * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { CheckCircle } from 'lucide-react';
 import React from 'react';
+import { formatPrice } from '../serviceMeta';
 import SectionHeader from './SectionHeader';
 
 const BookingSummary = ({
@@ -8,7 +9,7 @@ const BookingSummary = ({
   calculatePricing,
 }) => {
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6'>
+    <div className='bg-white rounded-2xl border border-slate-200 p-6'>
       <SectionHeader
         icon={CheckCircle}
         title='Booking Summary'
@@ -32,7 +33,7 @@ const BookingSummary = ({
                         {sub.name}
                       </p>
                       <p className='text-xs text-gray-500'>
-                        {qty} {sub.unit_type} × ৳{price}
+                        {qty} {sub.unit_type === 'hourly' ? (qty > 1 ? 'hours' : 'hour') : ''} × {formatPrice(price)}
                       </p>
                     </div>
                     <p className='text-sm font-semibold text-gray-900'>
@@ -44,7 +45,7 @@ const BookingSummary = ({
             </div>
             <div className='border-t pt-3 space-y-2'>
               <div className='flex justify-between text-sm'>
-                <span className='text-gray-600'>Sum of Services:</span>
+                <span className='text-gray-600'>Services</span>
                 <span className='font-medium'>
                   ৳{calculatePricing.sumOfUnitPrices}
                 </span>
@@ -60,13 +61,10 @@ const BookingSummary = ({
                 </div>
               )}
               <div className='flex justify-between text-base font-semibold border-t pt-2'>
-                <span className='text-gray-900'>Total Amount:</span>
-                <span className='text-green-600'>
+                <span className='text-gray-900'>Total</span>
+                <span className='text-xl'>
                   ৳{calculatePricing.total}
                 </span>
-              </div>
-              <div className='text-xs text-gray-500 mt-2'>
-                {selectedSubcategories.length} service(s) selected
               </div>
             </div>
           </>

@@ -1,17 +1,18 @@
 import { Toaster } from "react-hot-toast";
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
+import CustomerFooter from "../Customer/CustomerFooter";
 import CustomerNavbar from "../Customer/CustomerNavbar";
 
 function CustomerLayout() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="client-ui flex min-h-screen flex-col bg-slate-50">
       <CustomerNavbar />
-      <main className="flex-1 p-6 overflow-auto">
+      <main className="flex-1">
         <Toaster position="top-right" />
-        <div className="max-w-7xl mx-auto">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
+      <CustomerFooter />
+      <ScrollRestoration />
     </div>
   );
 }

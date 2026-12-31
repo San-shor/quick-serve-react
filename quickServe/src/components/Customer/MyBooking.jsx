@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useGetCustomerBookings } from '../../hooks/useBooking';
 import { AuthContext } from '../Context/AuthContext';
 import BookingList from '../shared/BookingList';
@@ -57,12 +57,17 @@ function MyBooking() {
 
   if (!customerId) {
     return (
-      <div className='min-h-screen bg-gray-50 p-6 flex items-center justify-center'>
-        <div className='text-center'>
-          <p className='text-gray-600 text-lg'>
-            Please log in to view your bookings.
-          </p>
-        </div>
+      <div className='mx-auto max-w-xl px-4 py-24 text-center'>
+        <h1 className='text-3xl font-extrabold'>Your bookings</h1>
+        <p className='mt-3 text-lg text-slate-600'>
+          Please log in to view your bookings.
+        </p>
+        <Link
+          to='/login'
+          state={{ from: location.pathname }}
+          className='mt-6 inline-block rounded-xl bg-blue-700 px-7 py-3 font-semibold text-white hover:bg-blue-800'>
+          Log in
+        </Link>
       </div>
     );
   }

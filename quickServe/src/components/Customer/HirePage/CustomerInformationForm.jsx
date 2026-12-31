@@ -15,7 +15,7 @@ const CustomerInformationForm = ({
   onInstructionsChange,
 }) => {
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
+    <div className='bg-white rounded-2xl border border-slate-200 p-6 mb-6'>
       <SectionHeader
         icon={User}
         title='Your Information'

@@ -15,7 +15,7 @@ const WorkerReviews = ({ workerId }) => {
 
   if (isLoading) {
     return (
-      <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
+      <div className='bg-white rounded-2xl border border-slate-200 p-6 mb-6'>
         <SectionHeader
           icon={MessageSquare}
           title='Customer Reviews'
@@ -31,7 +31,7 @@ const WorkerReviews = ({ workerId }) => {
 
   if (isError) {
     return (
-      <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
+      <div className='bg-white rounded-2xl border border-slate-200 p-6 mb-6'>
         <SectionHeader
           icon={MessageSquare}
           title='Customer Reviews'
@@ -46,7 +46,7 @@ const WorkerReviews = ({ workerId }) => {
   }
 
   return (
-    <div className='bg-white rounded-lg shadow-sm p-6 mb-6'>
+    <div className='bg-white rounded-2xl border border-slate-200 p-6 mb-6'>
       <SectionHeader
         icon={MessageSquare}
         title='Customer Reviews'
@@ -55,33 +55,35 @@ const WorkerReviews = ({ workerId }) => {
       />
 
       {/* Summary */}
-      <div className='mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200'>
-        <div className='flex items-center justify-between'>
-          <div className='flex items-center gap-3'>
-            <div className='flex items-center gap-1'>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  size={20}
-                  className={
-                    star <= Math.round(averageRating)
-                      ? 'text-yellow-400 fill-yellow-400'
-                      : 'text-gray-300'
-                  }
-                />
-              ))}
-            </div>
-            <div>
-              <p className='text-lg font-semibold text-gray-900'>
-                {averageRating > 0 ? averageRating.toFixed(1) : '0.0'}
-              </p>
-              <p className='text-sm text-gray-600'>
-                Based on {totalReviews} review{totalReviews !== 1 ? 's' : ''}
-              </p>
+      {totalReviews > 0 && (
+        <div className='mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200'>
+          <div className='flex items-center justify-between'>
+            <div className='flex items-center gap-3'>
+              <div className='flex items-center gap-1'>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={20}
+                    className={
+                      star <= Math.round(averageRating)
+                        ? 'text-yellow-400 fill-yellow-400'
+                        : 'text-gray-300'
+                    }
+                  />
+                ))}
+              </div>
+              <div>
+                <p className='text-lg font-semibold text-gray-900'>
+                  {averageRating > 0 ? averageRating.toFixed(1) : '0.0'}
+                </p>
+                <p className='text-sm text-gray-600'>
+                  Based on {totalReviews} review{totalReviews !== 1 ? 's' : ''}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Reviews List */}
       {reviews.length === 0 ? (

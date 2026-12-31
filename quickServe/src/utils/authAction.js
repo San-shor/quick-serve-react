@@ -31,6 +31,9 @@ export const signUpAction = async (prevState, formData, loginFunction) => {
       errors: {},
     };
   } catch (error) {
+    // Keep what was typed (never the password) so the form isn't emptied
+    const typed = { name: formData.get('name'), email: formData.get('email'), phone: formData.get('phone'), role: formData.get('role') };
+
     if (error.name === "ValidationError" && error.inner) {
       const errors = {};
       error.inner.forEach((err) => {
@@ -39,9 +42,10 @@ export const signUpAction = async (prevState, formData, loginFunction) => {
 
       return {
         success: false,
-        message: "Please fix the validation errors",
+        message: "Please check the highlighted boxes",
         errors: errors,
         data: null,
+        values: typed,
       };
     }
     if (error.response && error.response.errors) {
@@ -50,6 +54,7 @@ export const signUpAction = async (prevState, formData, loginFunction) => {
         message: error.response.message || "Validation failed",
         errors: error.response.errors,
         data: null,
+        values: typed,
       };
     }
 
@@ -58,6 +63,7 @@ export const signUpAction = async (prevState, formData, loginFunction) => {
       message: error.message || "Sign up failed. Please try again.",
       errors: {},
       data: null,
+        values: typed,
     };
   }
 };
@@ -86,6 +92,9 @@ export const loginAction = async (prevState, formData, loginFunction) => {
       errors: {},
     };
   } catch (error) {
+    // Keep what was typed (never the password) so the form isn't emptied
+    const typed = { email: formData.get('email') };
+
     if (error.name === "ValidationError") {
       const errors = {};
       error.inner.forEach((err) => {
@@ -94,9 +103,10 @@ export const loginAction = async (prevState, formData, loginFunction) => {
 
       return {
         success: false,
-        message: "Please fix the validation errors",
+        message: "Please check the highlighted boxes",
         errors: errors,
         data: null,
+        values: typed,
       };
     }
 
@@ -105,6 +115,7 @@ export const loginAction = async (prevState, formData, loginFunction) => {
       message: error.message || "Login failed. Please check your credentials.",
       errors: {},
       data: null,
+        values: typed,
     };
   }
 };

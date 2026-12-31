@@ -67,35 +67,29 @@ export default function WorkerProfileView() {
   }
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6'>
-      <div className='max-w-7xl mx-auto'>
-        <div className='mb-6'>
+    <div className='mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8'>
+      <button
+        type='button'
+        onClick={() => navigate(-1)}
+        className='mb-4 flex items-center gap-2 font-medium text-slate-600 hover:text-slate-900'>
+        <ArrowLeft className='h-5 w-5' aria-hidden='true' />
+        Back
+      </button>
+      <h1 className='mb-5 text-3xl font-extrabold'>Worker profile</h1>
+      <WorkerDetailsCard
+        worker={worker}
+        workerShift={workerShift}
+        services={services}
+        action={
           <button
-            onClick={() => navigate(-1)}
-            className='flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-3 transition-colors cursor-pointer'>
-            <ArrowLeft className='w-5 h-5' />
-            Back
+            type='button'
+            onClick={() => navigate(`/customer/hire-worker/${worker.id}`)}
+            className='rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-800'>
+            Hire this worker
           </button>
-          <div className='flex items-start justify-between gap-4 flex-col sm:flex-row'>
-            <div>
-              <h1 className='text-2xl md:text-3xl font-bold text-gray-900'>
-                Worker Profile
-              </h1>
-              <p className='text-gray-600 mt-1'>
-                View worker details and reviews before hiring
-              </p>
-            </div>
-            <button
-              onClick={() => navigate(`/customer/hire-worker/${worker.id}`)}
-              className='px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-sm'>
-              Hire this worker
-            </button>
-          </div>
-        </div>
-
-        <WorkerDetailsCard worker={worker} workerShift={workerShift} services={services} />
-        <WorkerReviews workerId={worker.id} />
-      </div>
+        }
+      />
+      <WorkerReviews workerId={worker.id} />
     </div>
   );
 }

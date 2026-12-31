@@ -2,13 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Eye, EyeOff, Lock, Mail, Phone, Shield, User, UserPlus } from "lucide-react";
 import { use, useActionState, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import logo from "../../assets/logo.png";
 import { signUpAction } from "../../utils/authAction";
 import { AuthContext } from "../Context/AuthContext";
-import Card from "../ui/Card";
-import { colors } from "../ui/color";
 import { FormInput } from "../ui/FormInput";
 import { FormSelect } from "../ui/FormSelect";
+import AuthLayout from "./AuthLayout";
 
 const Register = () => {
   const { login, isAuthenticated, user } = use(AuthContext);
@@ -269,77 +267,21 @@ const Register = () => {
 
   // ─── Public Signup UI (unchanged) ───
   return (
-    <div
-      className="min-h-screen flex flex-col lg:flex-row items-center justify-center p-4 lg:p-8"
-      style={{ backgroundColor: colors.neutral[50] }}
-    >
-      <div className="w-full lg:w-2/5 max-w-md text-center lg:text-left mb-8 lg:mb-0 lg:pr-12">
-        <div className="flex justify-center lg:justify-start mb-6">
-          <div className="flex justify-center lg:justify-start mb-3">
-            <img
-              src={logo}
-              alt="Logo"
-              className="w-32 h-32 lg:w-48 lg:h-48"
-            />
-          </div>
-        </div>
+    <AuthLayout wide>
+      <h1 className="text-3xl font-extrabold">Create your account</h1>
+      <p className="mb-7 mt-2 text-slate-600">
+        Already have an account?{" "}
+        <Link to="/login" state={location.state} className="font-semibold text-blue-700 hover:underline">
+          Log in
+        </Link>
+      </p>
 
-        <h1
-          className="text-3xl lg:text-4xl font-extrabold mb-4"
-          style={{
-            background: `linear-gradient(135deg, ${colors.primary[900]} 0%, ${colors.accent[600]} 100%)`,
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Quick Serve
-        </h1>
-
-        <p
-          className="text-sm lg:text-base mb-2 leading-relaxed"
-          style={{ color: colors.neutral[600] }}
-        >
-          Connect with trusted service providers in your area. Fast, reliable,
-          and convenient.
-        </p>
-      </div>
-
-      {/* Right Side - Form */}
-      <div className="w-full lg:w-3/5 max-w-2xl">
-        <div className="mb-6">
-          <h2
-            className="text-2xl lg:text-3xl font-bold mb-2"
-            style={{ color: colors.primary[900] }}
-          >
-            Create your account
-          </h2>
-          <p className="text-sm" style={{ color: colors.neutral[500] }}>
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              state={location.state}
-              className="font-bold hover:underline transition-all"
-              style={{ color: colors.accent[600] }}
-            >
-              Sign in here
-            </Link>
-          </p>
-        </div>
-
-        <Card>
           {state.message && (
             <div
-              className="p-4 rounded-lg mb-6 text-sm font-medium border"
-              style={{
-                backgroundColor: state.success
-                  ? colors.success[100]
-                  : colors.error[100],
-                color: state.success ? colors.success[800] : colors.error[800],
-                borderColor: state.success
-                  ? colors.success[800]
-                  : colors.error[800],
-              }}
+              role="alert"
+              className={`mb-5 rounded-xl p-3 text-sm font-medium ${
+                state.success ? "border border-green-200 bg-green-50 text-green-800" : "border border-red-200 bg-red-50 text-red-800"
+              }`}
             >
               {state.message}
             </div>
@@ -355,6 +297,8 @@ const Register = () => {
                 required
                 error={state.errors?.name}
                 icon={User}
+                defaultValue={state.values?.name}
+                autoComplete="name"
               />
 
               <FormInput
@@ -365,22 +309,32 @@ const Register = () => {
                 required
                 error={state.errors?.email}
                 icon={Mail}
+                defaultValue={state.values?.email}
+                autoComplete="email"
               />
 
               <FormInput
                 label="Phone Number"
                 name="phone"
                 type="tel"
-                placeholder="+880 1XXX-XXXXXX"
+                placeholder="01712345678 (11 digits)"
+                required
                 error={state.errors?.phone}
                 icon={Phone}
+                defaultValue={state.values?.phone}
+                autoComplete="tel"
               />
 
               <FormSelect
-                label="Account Type"
+                key={state.values?.role}
+                defaultValue={state.values?.role}
+                label="I want to"
                 name="role"
-                options={roleOptions}
-                placeholder="Select your role"
+                options={[
+                  { value: "Customer", label: "Hire workers (customer)" },
+                  { value: "Worker", label: "Offer my services (worker)" },
+                ]}
+                placeholder="Choose one"
                 required
                 error={state.errors?.role}
               />
@@ -393,11 +347,17 @@ const Register = () => {
                   required
                   error={state.errors?.password}
                   icon={Lock}
+                  autoComplete="new-password"
                 />
+                {!state.errors?.password && (
+                  <p className="mt-1.5 text-sm text-slate-500">
+                    8 or more characters with a capital letter, a small letter and a number
+                  </p>
+                )}
                 <button
                   type='button'
                   onClick={() => togglePasswordVisibility('password')}
-                  className='absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'>
+                  className='absolute right-3 top-[43px] text-gray-400 hover:text-gray-600'>
                   {showPasswords.password ? (
                     <EyeOff className='w-4 h-4' />
                   ) : (
@@ -414,11 +374,12 @@ const Register = () => {
                   required
                   error={state.errors?.password_confirmation}
                   icon={Lock}
+                  autoComplete="new-password"
                 />
                 <button
                   type='button'
                   onClick={() => togglePasswordVisibility('password_confirmation')}
-                  className='absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'>
+                  className='absolute right-3 top-[43px] text-gray-400 hover:text-gray-600'>
                   {showPasswords.password_confirmation ? (
                     <EyeOff className='w-4 h-4' />
                   ) : (
@@ -428,43 +389,15 @@ const Register = () => {
               </div>
             </div>
 
-            <div className="space-y-3 pt-2">
-              <button
-                type="submit"
-                className="w-full py-3 px-4 rounded-lg font-bold text-white transition-all duration-300 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02]"
-                style={{
-                  background: `linear-gradient(135deg, ${colors.accent[500]} 0%, ${colors.accent[600]} 100%)`,
-                }}
-              >
-                {isPending ? "Creating your account..." : "Create Account"}
-              </button>
-
-              <p
-                className="text-xs text-center leading-relaxed"
-                style={{ color: colors.neutral[400] }}
-              >
-                By creating an account, you agree to our{" "}
-                <a
-                  href="#"
-                  className="font-semibold hover:underline"
-                  style={{ color: colors.accent[600] }}
-                >
-                  Terms of Service
-                </a>{" "}
-                and{" "}
-                <a
-                  href="#"
-                  className="font-semibold hover:underline"
-                  style={{ color: colors.accent[600] }}
-                >
-                  Privacy Policy
-                </a>
-              </p>
-            </div>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="mt-2 w-full rounded-xl bg-blue-700 py-3 font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+            >
+              {isPending ? "Creating your account..." : "Create Account"}
+            </button>
           </form>
-        </Card>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };
 

@@ -1,540 +1,217 @@
-import {
-  AlertCircle,
-  Calendar,
-  CheckCircle,
-  Flame,
-  Quote,
-  Search,
-  Snowflake,
-  Sparkles,
-  Star,
-  Wrench,
-  Zap,
-} from 'lucide-react';
-import { use, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router';
-import { AuthContext } from './Context/AuthContext';
-import { bestWorkers } from './data';
+import { ArrowRight, BadgeCheck, Quote, Star, Tag, Wallet } from 'lucide-react';
+import { use, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import heroPhoto from '../assets/services/hero.webp';
 import { useGetAllReviews } from '../hooks/useReview';
-import colors from './ui/color';
-import Modal from './ui/Modal';
+import { useGetSubServices } from '../hooks/useServiceCategory';
+import { useGetServices, useWorkers } from '../hooks/useWorker';
+import { AuthContext } from './Context/AuthContext';
+import LoadingCards from './Customer/LoadingCards';
+import { formatPrice, getServiceMeta, workersPath } from './Customer/serviceMeta';
+import SingleWorkerCard from './Customer/SingleWorkerCard';
+
+const toList = (data) => (Array.isArray(data) ? data : data?.data || []);
+
+const steps = [
+  { title: 'Choose a worker', text: 'Compare skills, services and shifts, then open a profile.' },
+  { title: 'Pick a date and time', text: 'Select the services you need and see the total straight away.' },
+  { title: 'Pay your way', text: 'Pay cash when the worker arrives, or pay online.' },
+];
+
+const promises = [
+  { icon: BadgeCheck, title: 'Verified national ID', text: 'We only list workers whose NID has been checked.' },
+  { icon: Tag, title: 'Prices up front', text: 'You see the full cost before you confirm.' },
+  { icon: Wallet, title: 'Cash or online', text: 'Choose the payment that suits you.' },
+];
+
+const container = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 
 const CustomerDashboard = () => {
   const { user, isAuthenticated } = use(AuthContext);
   const navigate = useNavigate();
-  const [showModal, setShowModal] = useState(false);
-  
-  // Fetch dynamic reviews for dashboard
-  const { data: reviewsData, isLoading: reviewsLoading, isError: reviewsError } = useGetAllReviews(4);
+  const [service, setService] = useState('');
 
-  const popularServices = [
-    {
-      id: 1,
-      name: 'Plumbing',
-      description: 'Fix leaks, installations, and plumbing emergencies',
-      icon: Wrench,
-      path: '/customer/manage-workers?service=plumbing',
-    },
-    {
-      id: 2,
-      name: 'Electrical',
-      description: 'Wiring, repairs, and electrical installations',
-      icon: Zap,
-      path: '/customer/manage-workers?service=electrical',
-    },
-    {
-      id: 3,
-      name: 'Cleaning',
-      description: 'Home, office, and deep cleaning services',
-      icon: Sparkles,
-      path: '/customer/manage-workers?service=cleaning',
-    },
-    {
-      id: 4,
-      name: 'AC Repair',
-      description: 'AC servicing, repairs, and maintenance',
-      icon: Snowflake,
-      path: '/customer/manage-workers?service=ac-repair',
-    },
-  ];
+  const { data: servicesData, isLoading: servicesLoading } = useGetServices();
+  const { data: pricesData } = useGetSubServices();
+  const { data: workersData, isLoading: workersLoading } = useWorkers();
+  const { data: reviewsData } = useGetAllReviews(4);
 
-  const handleServiceClick = (path) => {
-    navigate(path);
+  const services = toList(servicesData);
+  const workers = toList(workersData).slice(0, 3);
+  const reviews = toList(reviewsData?.reviews || reviewsData);
+
+  const lowestPrice = (name) => {
+    const prices = toList(pricesData)
+      .filter((item) => item.category?.name === name)
+      .map((item) => Number(item.base_price));
+    return prices.length ? Math.min(...prices) : null;
   };
 
-  const handleConditionalClick = () => {
-    if (isAuthenticated) {
-
-      navigate('/customer/my-booking')
-    } else {
-      setShowModal(true);
-    }
+  const handleSearch = (event) => {
+    event.preventDefault();
+    navigate(service ? workersPath(service) : '/customer/manage-workers');
   };
 
-  const renderStars = (rating) => {
-    return (
-      <div className='flex items-center space-x-1'>
-        {[...Array(5)].map((_, index) => (
-          <Star
-            key={index}
-            size={16}
-            fill={index < rating ? colors.warning[500] : 'none'}
-            color={index < rating ? colors.warning[500] : colors.primary[300]}
-          />
-        ))}
-        <span
-          className='ml-2 text-sm font-medium'
-          style={{ color: colors.primary[600] }}>
-          {rating.toFixed(1)}
-        </span>
-      </div>
-    );
-  };
-
-  // Format reviews data for display
-  const formattedReviews = useMemo(() => {
-    if (!reviewsData || !Array.isArray(reviewsData)) return [];
-    
-    return reviewsData.map((review) => {
-      // Get customer name
-      const customerName = review.customer?.name || 'Anonymous Customer';
-      // Get initials for avatar
-      const initials = customerName
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
-      
-      // Get service name from booking
-      const serviceName = review.booking?.serviceSubcategory?.name || 
-                         review.booking?.service_subcategory?.name ||
-                         review.booking?.service?.name || 
-                         'Service';
-      
-      // Format date (relative time)
-      const formatDate = (dateString) => {
-        if (!dateString) return 'Recently';
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffTime = Math.abs(now - date);
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays === 0) return 'Today';
-        if (diffDays === 1) return '1 day ago';
-        if (diffDays < 7) return `${diffDays} days ago`;
-        if (diffDays < 14) return '1 week ago';
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-        if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-        return `${Math.floor(diffDays / 365)} years ago`;
-      };
-
-      return {
-        id: review.id,
-        name: customerName,
-        service: serviceName,
-        rating: review.rating || 0,
-        comment: review.review || 'No comment provided',
-        date: formatDate(review.created_at),
-        avatar: initials,
-      };
-    });
-  }, [reviewsData]);
   return (
-    <>
-      {showModal && (
-        <Modal
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-          title='Authentication Required'
-          icon={AlertCircle}
-          iconBgColor='bg-blue-100'
-          iconColor='text-blue-600'
-          size='md'
-          footerAlignment='right'
-          footer={
-            <>
-              <button
-                onClick={() => navigate('/login')}
-                className='py-2 px-4 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors'>
-                Log In
-              </button>
-              <button
-                onClick={() => navigate('/signup')}
-                className='py-2 px-4 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors'>
-                Sign Up
-              </button>
-            </>
-          }>
-          <p className='text-gray-600'>
-            Please sign up or log in to view your bookings.
-          </p>
-        </Modal>
-      )}
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12'>
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-12 items-start'>
-          <div className='space-y-8'>
-            <div className='text-left'>
-              <h1
-                className='text-4xl md:text-5xl font-bold mb-6 leading-tight'
-                style={{ color: colors.primary[900] }}>
-                Quick Services at Your{' '}
-                <span style={{ color: colors.accent[600] }}>Doorstep</span>
-              </h1>
-              <p
-                className='text-xl mb-6 leading-relaxed'
-                style={{ color: colors.primary[700] }}>
-                Book trusted professionals for all your home service needs
-              </p>
-              {isAuthenticated && (
-                <p
-                  className='text-lg mb-8 max-w-xl leading-relaxed'
-                  style={{ color: colors.primary[600] }}>
-                  Welcome back,{' '}
-                  <span style={{ color: colors.accent[600], fontWeight: 600 }}>
-                    {user?.name}
-                  </span>
-                  ! Get your tasks done quickly with our verified service
-                  professionals. Quality work guaranteed.
-                </p>
-              )}
-            </div>
+    <div className='bg-white'>
+      <section className='bg-[#eaf1fb]'>
+        <div className={`${container} grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-14 lg:py-16`}>
+          <div>
+            {isAuthenticated && user?.name && (
+              <p className='mb-3 font-semibold text-blue-800'>Welcome back, {user.name}</p>
+            )}
+            <h1 className='text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl'>
+              Get your home fixed, cleaned and cared for
+            </h1>
+            <p className='mt-5 max-w-xl text-lg text-slate-700'>
+              Book a verified worker for the job. See the price first and choose a time that suits you.
+            </p>
 
-            <div className='flex flex-col sm:flex-row gap-4'>
-              <button
-                onClick={() => navigate('/customer/manage-workers')}
-                className='px-8 py-4 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg'
-                style={{
-                  backgroundColor: colors.accent[600],
-                  color: colors.white,
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.backgroundColor = colors.accent[500];
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.backgroundColor = colors.accent[600];
-                }}>
-                Find Workers Now
+            <form onSubmit={handleSearch} className='mt-8 flex max-w-xl flex-col gap-3 rounded-2xl bg-white p-3 shadow-lg shadow-blue-900/10 sm:flex-row'>
+              <label className='sr-only' htmlFor='service'>What do you need help with?</label>
+              <select
+                id='service'
+                value={service}
+                onChange={(event) => setService(event.target.value)}
+                className='min-w-0 flex-1 rounded-xl bg-white px-3 py-3 font-medium outline-none focus:ring-2 focus:ring-blue-300'>
+                <option value=''>What do you need help with?</option>
+                {services.map((item) => (
+                  <option key={item.id} value={item.name}>{getServiceMeta(item.name).label}</option>
+                ))}
+              </select>
+              <button type='submit' className='rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-800'>
+                Find workers
               </button>
-              <button
-                onClick={handleConditionalClick}
-                className='px-8 py-4 rounded-lg font-semibold transition-all duration-300 border transform hover:scale-105'
-                style={{
-                  borderColor: colors.accent[600],
-                  color: colors.accent[600],
-                  backgroundColor: 'transparent',
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.backgroundColor = colors.accent[50];
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.backgroundColor = 'transparent';
-                }}>
-                View My Bookings
-              </button>
-            </div>
+            </form>
+
+            <Link to='/customer/my-booking' className='mt-5 inline-flex items-center gap-1.5 font-semibold text-blue-800 hover:underline'>
+              View my bookings <ArrowRight size={18} aria-hidden='true' />
+            </Link>
           </div>
 
-          <div className='space-y-6'>
-            <div className='mb-6'>
-              <div className='flex items-center gap-3 mb-3'>
-                <div
-                  className='p-2 rounded-lg'
-                  style={{
-                    backgroundColor: colors.accent[50],
-                    color: colors.accent[600],
-                  }}>
-                  <Flame size={24} />
-                </div>
-                <h2
-                  className='text-2xl md:text-3xl font-bold'
-                  style={{ color: colors.primary[900] }}>
-                  Popular Services
-                </h2>
-                <span
-                  className='px-3 py-1 rounded-full text-xs font-semibold'
-                  style={{
-                    backgroundColor: colors.accent[100],
-                    color: colors.accent[700],
-                  }}>
-                  Most Requested
-                </span>
-              </div>
-              <p
-                className='text-base md:text-lg leading-relaxed ml-14'
-                style={{ color: colors.primary[600] }}>
-                Explore our most requested services trusted by thousands of
-                customers. Click on any service to find qualified professionals.
-              </p>
-            </div>
-            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-              {popularServices.map((service) => {
-                const IconComponent = service.icon;
+          <img
+            src={heroPhoto}
+            alt='An electrician fitting a wall socket'
+            className='aspect-[4/3] w-full rounded-3xl object-cover'
+            width='960'
+            height='639'
+          />
+        </div>
+      </section>
+
+      <section className={`${container} py-16`}>
+        <div className='flex flex-wrap items-end justify-between gap-4'>
+          <h2 className='text-3xl font-extrabold'>What do you need done?</h2>
+          <Link to='/customer/service-page' className='inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:underline'>
+            See all prices <ArrowRight size={18} aria-hidden='true' />
+          </Link>
+        </div>
+        <div className='mt-7'>
+          {servicesLoading ? (
+            <LoadingCards count={4} className='grid grid-cols-2 gap-4 lg:grid-cols-4' />
+          ) : (
+            <div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
+              {services.map((item, index) => {
+                const meta = getServiceMeta(item.name);
+                const price = lowestPrice(item.name);
                 return (
-                  <div
-                    key={service.id}
-                    onClick={() => handleServiceClick(service.path)}
-                    className='p-6 rounded-xl transition-all duration-300  transform hover:-translate-y-1 hover:shadow-lg '
-                    style={{
-                      backgroundColor: colors.accent[50],
-                      border: `1px solid ${colors.accent[200]}`,
-                    }}
-                  >
-                    <div className='flex items-start space-x-4'>
-                      <div
-                        className='w-12 h-12 rounded-lg flex items-center justify-center shrink-0'
-                        style={{
-                          backgroundColor: colors.accent[50],
-                          color: colors.accent[600],
-                        }}>
-                        <IconComponent size={24} />
-                      </div>
-                      <div className='flex-1'>
-                        <h3
-                          className='text-lg font-semibold mb-2'
-                          style={{ color: colors.primary[900] }}>
-                          {service.name}
-                        </h3>
-                        <p
-                          className='text-sm leading-relaxed'
-                          style={{ color: colors.primary[600] }}>
-                          {service.description}
-                        </p>
-                      </div>
+                  <Link
+                    key={item.id}
+                    to={workersPath(item.name)}
+                    className={`group relative h-52 overflow-hidden rounded-2xl sm:h-60 ${
+                      index === 0 && services.length % 4 === 3 ? 'col-span-2' : ''
+                    }`}>
+                    <img src={meta.image} alt='' className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105' loading='lazy' />
+                    <div className='absolute inset-0 bg-gradient-to-t from-[#0b2239] via-[#0b2239]/45 to-transparent' />
+                    <div className='absolute inset-x-0 bottom-0 p-4 text-white'>
+                      <h3 className='text-lg font-bold sm:text-xl'>{meta.label}</h3>
+                      <p className='text-sm text-slate-100'>
+                        {price !== null ? `From ${formatPrice(price)}` : meta.text}
+                      </p>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
-          </div>
-        </div>
-      </div>
-      <div className='py-16' style={{ backgroundColor: colors.white }}>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-          <div className='text-center mb-12'>
-            <h2
-              className='text-3xl font-bold mb-4'
-              style={{ color: colors.primary[900] }}>
-              Our Top Rated Professionals
-            </h2>
-            <p
-              className='text-lg max-w-2xl mx-auto'
-              style={{ color: colors.primary[600] }}>
-              Highly skilled and trusted professionals with excellent track
-              records
-            </p>
-          </div>
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>
-            {bestWorkers.map((worker) => (
-              <div
-                key={worker.id}
-                className='bg-white rounded-xl shadow-lg p-6 transition-all duration-300 cursor-pointer transform hover:-translate-y-2 hover:shadow-xl'
-                style={{ border: `1px solid ${colors.primary[100]}` }}>
-                <div className='flex items-center justify-between mb-4'>
-                  <div
-                    className='w-16 h-16 rounded-full flex items-center justify-center text-white font-semibold text-lg'
-                    style={{ backgroundColor: colors.accent[600] }}>
-                    {worker.avatar}
-                  </div>
-                  <div
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${worker.isAvailable
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
-                      }`}>
-                    {worker.isAvailable ? 'Available' : 'Busy'}
-                  </div>
-                </div>
-
-                <h3
-                  className='text-xl font-semibold mb-1'
-                  style={{ color: colors.primary[900] }}>
-                  {worker.name}
-                </h3>
-                <p
-                  className='text-sm mb-3'
-                  style={{ color: colors.primary[600] }}>
-                  {worker.profession}
-                </p>
-
-                {renderStars(worker.rating)}
-
-                <div className='flex flex-wrap gap-2 mt-4'>
-                  {worker.skills.map((skill, index) => (
-                    <span
-                      key={index}
-                      className='px-2 py-1 text-xs rounded-full'
-                      style={{
-                        backgroundColor: colors.primary[50],
-                        color: colors.primary[700],
-                      }}>
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className='py-16' style={{ backgroundColor: colors.primary[50] }}>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-          <div className='text-center mb-12'>
-            <h2
-              className='text-3xl font-bold mb-4'
-              style={{ color: colors.primary[900] }}>
-              How It Works
-            </h2>
-            <p
-              className='text-lg max-w-2xl mx-auto'
-              style={{ color: colors.primary[600] }}>
-              Simple steps to get your services done quickly and efficiently
-            </p>
-          </div>
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-            <div className='text-center p-6 rounded-xl transition-transform hover:scale-105'>
-              <div
-                className='w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6'
-                style={{
-                  backgroundColor: colors.accent[50],
-                  color: colors.accent[600],
-                }}>
-                <Search size={32} />
-              </div>
-              <h3
-                className='text-xl font-semibold mb-4'
-                style={{ color: colors.primary[900] }}>
-                Search & Choose
-              </h3>
-              <p
-                className='leading-relaxed'
-                style={{ color: colors.primary[600] }}>
-                Find the right service professional based on ratings, reviews,
-                and availability
-              </p>
-            </div>
-            <div className='text-center p-6 rounded-xl transition-transform hover:scale-105'>
-              <div
-                className='w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6'
-                style={{
-                  backgroundColor: colors.success[50],
-                  color: colors.success[500],
-                }}>
-                <Calendar size={32} />
-              </div>
-              <h3
-                className='text-xl font-semibold mb-4'
-                style={{ color: colors.primary[900] }}>
-                Book Instantly
-              </h3>
-              <p
-                className='leading-relaxed'
-                style={{ color: colors.primary[600] }}>
-                Schedule your service with your preferred date and time
-              </p>
-            </div>
-            <div className='text-center p-6 rounded-xl transition-transform hover:scale-105'>
-              <div
-                className='w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6'
-                style={{
-                  backgroundColor: colors.warning[50],
-                  color: colors.warning[500],
-                }}>
-                <CheckCircle size={32} />
-              </div>
-              <h3
-                className='text-xl font-semibold mb-4'
-                style={{ color: colors.primary[900] }}>
-                Get It Done
-              </h3>
-              <p
-                className='leading-relaxed'
-                style={{ color: colors.primary[600] }}>
-                Professional service delivered with quality and satisfaction
-                guaranteed
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className='py-16' style={{ backgroundColor: colors.white }}>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-          <div className='text-center mb-12'>
-            <h2
-              className='text-3xl font-bold mb-4'
-              style={{ color: colors.primary[900] }}>
-              What Our Customers Say
-            </h2>
-            <p
-              className='text-lg max-w-2xl mx-auto'
-              style={{ color: colors.primary[600] }}>
-              Real feedback from satisfied customers who used our services
-            </p>
-          </div>
-          {reviewsLoading ? (
-            <div className='flex justify-center items-center py-12'>
-              <div className='text-center'>
-                <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto'></div>
-                <p className='mt-4 text-gray-600'>Loading reviews...</p>
-              </div>
-            </div>
-          ) : reviewsError ? (
-            <div className='text-center py-12'>
-              <p className='text-gray-600'>Failed to load reviews. Please try again later.</p>
-            </div>
-          ) : formattedReviews.length === 0 ? (
-            <div className='text-center py-12'>
-              <p className='text-gray-600'>No reviews available yet.</p>
-            </div>
-          ) : (
-            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>
-              {formattedReviews.map((review) => (
-                <div
-                  key={review.id}
-                  className='bg-white rounded-xl shadow-lg p-6 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl'
-                  style={{ border: `1px solid ${colors.primary[100]}` }}>
-                  <div className='flex items-start justify-between mb-4'>
-                    <div className='flex items-center space-x-3'>
-                      <div
-                        className='w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold'
-                        style={{ backgroundColor: colors.accent[500] }}>
-                        {review.avatar}
-                      </div>
-                      <div>
-                        <h4
-                          className='font-semibold'
-                          style={{ color: colors.primary[900] }}>
-                          {review.name}
-                        </h4>
-                        <p
-                          className='text-sm'
-                          style={{ color: colors.primary[600] }}>
-                          {review.service}
-                        </p>
-                      </div>
-                    </div>
-                    <Quote size={24} style={{ color: colors.primary[200] }} />
-                  </div>
-
-                  {renderStars(review.rating)}
-
-                  <p
-                    className='mt-4 mb-4 leading-relaxed'
-                    style={{ color: colors.primary[700] }}>
-                    "{review.comment}"
-                  </p>
-
-                  <div className='text-sm' style={{ color: colors.primary[500] }}>
-                    {review.date}
-                  </div>
-                </div>
-              ))}
-            </div>
           )}
         </div>
-      </div>
-    </>
+      </section>
+
+      <section className='bg-slate-50 py-16'>
+        <div className={container}>
+          <div className='flex flex-wrap items-end justify-between gap-4'>
+            <h2 className='text-3xl font-extrabold'>Workers ready to help</h2>
+            <Link to='/customer/manage-workers' className='inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:underline'>
+              See all workers <ArrowRight size={18} aria-hidden='true' />
+            </Link>
+          </div>
+          <div className='mt-7'>
+            {workersLoading ? <LoadingCards count={3} /> : workers.length > 0 ? (
+              <SingleWorkerCard workerData={workers} />
+            ) : (
+              <p className='text-slate-600'>No workers are available right now. Please check back later.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className={`${container} py-16`}>
+        <h2 className='text-3xl font-extrabold'>How booking works</h2>
+        <ol className='mt-8 grid gap-8 md:grid-cols-3'>
+          {steps.map((step, index) => (
+            <li key={step.title} className='border-t-2 border-blue-700 pt-5'>
+              <span className='text-3xl font-extrabold text-blue-700'>{index + 1}</span>
+              <h3 className='mt-2 text-xl font-bold'>{step.title}</h3>
+              <p className='mt-1.5 text-slate-600'>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className='bg-[#0b2239] py-14 text-white'>
+        <div className={`${container} grid gap-8 md:grid-cols-3`}>
+          {promises.map(({ icon: Icon, title, text }) => (
+            <div key={title} className='flex gap-4'>
+              <Icon size={28} className='mt-0.5 shrink-0 text-amber-400' aria-hidden='true' />
+              <div>
+                <h3 className='text-lg font-bold'>{title}</h3>
+                <p className='mt-1 text-slate-300'>{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {reviews.length > 0 && (
+        <section className={`${container} py-16`}>
+          <h2 className='text-3xl font-extrabold'>What customers say</h2>
+          <div className='mt-7 grid gap-5 md:grid-cols-2'>
+            {reviews.map((review) => (
+              <figure key={review.id} className='rounded-2xl border border-slate-200 p-6'>
+                <Quote size={24} className='text-blue-700' aria-hidden='true' />
+                <blockquote className='mt-3 text-lg'>{review.review || 'No written comment'}</blockquote>
+                <figcaption className='mt-4 flex items-center justify-between gap-4 text-sm text-slate-600'>
+                  <span className='font-semibold'>{review.customer?.name || 'Customer'}</span>
+                  <span className='flex items-center gap-1'>
+                    <Star size={16} className='fill-amber-400 text-amber-400' aria-hidden='true' /> {review.rating}/5
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!isAuthenticated && (
+        <section className={`${container} py-16 text-center`}>
+          <h2 className='text-3xl font-extrabold sm:text-4xl'>Ready to book your first job?</h2>
+          <p className='mt-3 text-slate-600'>Create a free account and choose your worker.</p>
+          <Link to='/signup' className='mt-6 inline-block rounded-xl bg-blue-700 px-7 py-3 font-semibold text-white hover:bg-blue-800'>
+            Create an account
+          </Link>
+        </section>
+      )}
+    </div>
   );
 };
 
