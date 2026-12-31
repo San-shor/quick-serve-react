@@ -34,7 +34,7 @@ export default function AddWorker({ isAdminMode = false }) {
   const [uploadingNidFront, setUploadingNidFront] = useState(false);
   const [uploadingNidBack, setUploadingNidBack] = useState(false);
 
-  const { data: usersData } = useGetAllUsers();
+  const { data: usersData } = useGetAllUsers({ enabled: isAdminMode });
   const users = usersData || [];
 
   const [formData, setFormData] = useState({
